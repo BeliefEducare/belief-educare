@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from './supabase.js';
 
-export default function AuthModal({ lang = 'bn', onClose }) {
+export default function AuthModal({ lang = 'bn', onClose, onLogin }) {
   const bn = lang === 'bn';
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
@@ -52,6 +52,7 @@ export default function AuthModal({ lang = 'bn', onClose }) {
           .single();
 
         if (profileError) throw profileError;
+        if (onLogin) onLogin(profile);
 
         setMessage(
           profile.role === 'admin'
