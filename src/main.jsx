@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BookOpen, GraduationCap, Users, Award, Menu, X, ArrowRight, Phone, Mail, MapPin, UserRound, CalendarCheck, ChartNoAxesColumnIncreasing, Star, Globe2, ChevronDown } from 'lucide-react';
 import './style.css';
+import AuthModal from './AuthModal.jsx';
 
 const copy = {
   en: {
@@ -44,8 +45,9 @@ function App(){
    <section className="section contact" id="contact"><div className="wrap contactgrid"><div><div className="eyebrow">LET'S CONNECT</div><h2>{t.contact}</h2><p>{t.contactSub}</p><div className="contactitem"><Phone/> <span>Phone number to be added</span></div><div className="contactitem"><Mail/> <span>Email address to be added</span></div><div className="contactitem"><MapPin/> <span>{lang==='bn'?'ঠিকানা শীঘ্রই যোগ করা হবে':'Address to be added'}</span></div></div><form className="contactform" onSubmit={e=>{e.preventDefault();alert(lang==='bn'?'ধন্যবাদ! যোগাযোগের ফর্মটি এখনো ডেমো।':'Thank you! This contact form is currently a demo.')}}><h3>{t.admission}</h3><input required placeholder={t.name}/><input type="email" required placeholder={t.email}/><textarea required placeholder={t.message}/><button className="primary" type="submit">{t.send}<ArrowRight size={16}/></button></form></div></section>
   </main>
   <footer><div className="wrap footrow"><a className="brand footbrand" href="#home"><span className="brandmark">B</span><span><b>BELIEF <em>EDUCARE</em></b><small>DREAM. LEARN. ACHIEVE.</small></span></a><p>{t.footer}</p><small>© {new Date().getFullYear()} Belief Educare. All rights reserved.</small></div></footer>
-  {login&&<div className="modalback" onClick={()=>setLogin(false)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setLogin(false)}><X/></button><span className="modalmark">B</span><h2>{t.login}</h2><p>{lang==='bn'?'শিক্ষার্থী লগইন সুবিধা পরবর্তী ধাপে চালু করা হবে।':'Student sign-in will be connected in the next development phase.'}</p><button className="primary full" onClick={()=>setLogin(false)}>{lang==='bn'?'ঠিক আছে':'Got it'}</button></div></div>}
-  <div className="demo-ribbon">{t.demo}</div>
+
+  {login && <AuthModal lang={lang} onClose={() => setLogin(false)} />}
+ <div className="demo-ribbon">{t.demo}</div>
  </div>
 }
 
