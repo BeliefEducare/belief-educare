@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { BookOpen, GraduationCap, Users, Award, Menu, X, ArrowRight, Phone, Mail, MapPin, UserRound, CalendarCheck, ChartNoAxesColumnIncreasing, Star, Globe2, ChevronDown } from 'lucide-react';
 import './style.css';
 import AuthModal from './AuthModal.jsx';
-
+import StudentDashboard from './StudentDashboard.jsx';
+import AdminDashboard from './AdminDashboard.jsx';
+import { supabase } from './supabase.js';
 const copy = {
   en: {
     nav: ['Home','About','Courses','Teachers','Results','Contact'], login:'Student Login',
@@ -29,8 +31,28 @@ const courses = [
 ];
 function App(){
  const [lang,setLang]=useState('bn'), [mobile,setMobile]=useState(false), [login,setLogin]=useState(false);
- const t=copy[lang];
- const go=(id)=>{document.getElementById(id)?.scrollIntoView({behavior:'smooth'});setMobile(false)};
+const [profile, setProfile] = useState(null);
+ const handleLogin = (userProfile) => {
+  setProfile(userProfile);
+  setLogin(false);
+};
+  const t=copy[lang];
+  const go=(id)=>{
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  setMobile(false);
+};
+
+const handleLogout = async () => {
+  await supabase.auth.signOut();
+  setProfile(null);
+};
+if (profile?.role === 'admin') {
+  return <AdminDashboard profile={profile} lang={lang} onLogout={handleLogout} />;
+}
+
+if (profile?.role === 'student') {
+  return <StudentDashboard profile={profile} lang={lang} onLogout={handleLogout} />;
+}
  return <div className="app">
   <div className="topline"><div className="wrap topinner"><span>✦ {lang==='bn'?'শেখার প্রতিটি ধাপে তোমার পাশে':'Here to support every step of your learning journey'}</span><button className="lang" onClick={()=>setLang(lang==='bn'?'en':'bn')}><Globe2 size={15}/>{lang==='bn'?'বাংলা':'English'} <ChevronDown size={13}/></button></div></div>
   <header className="header"><div className="wrap navrow"><a className="brand" href="#home" onClick={e=>{e.preventDefault();go('home')}}><span className="brandmark">B</span><span><b>BELIEF <em>EDUCARE</em></b><small>DREAM. LEARN. ACHIEVE.</small></span></a><nav className={mobile?'nav open':'nav'}>{t.nav.map((n,i)=><button key={n} onClick={()=>go(['home','about','courses','teachers','results','contact'][i])}>{n}</button>)}</nav><div className="navactions"><button className="loginbtn" onClick={()=>setLogin(true)}><UserRound size={16}/>{t.login}</button><button className="menubtn" onClick={()=>setMobile(!mobile)} aria-label="Toggle menu">{mobile?<X/>:<Menu/>}</button></div></div></header>
@@ -46,7 +68,13 @@ function App(){
   </main>
   <footer><div className="wrap footrow"><a className="brand footbrand" href="#home"><span className="brandmark">B</span><span><b>BELIEF <em>EDUCARE</em></b><small>DREAM. LEARN. ACHIEVE.</small></span></a><p>{t.footer}</p><small>© {new Date().getFullYear()} Belief Educare. All rights reserved.</small></div></footer>
 
-  {login && <AuthModal lang={lang} onClose={() => setLogin(false)} />}
+{login && (
+  <AuthModal
+    lang={lang}
+    onClose={() => setLogin(false)}
+    onLogin={handleLogin}
+  />
+)}
  <div className="demo-ribbon">{t.demo}</div>
  </div>
 }
