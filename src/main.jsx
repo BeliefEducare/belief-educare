@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BookOpen, GraduationCap, Users, Award, Menu, X, ArrowRight, Phone, Mail, MapPin, UserRound, CalendarCheck, ChartNoAxesColumnIncreasing, Star, Globe2, ChevronDown } from 'lucide-react';
 import './style.css';
@@ -32,6 +32,72 @@ const courses = [
 function App(){
  const [lang,setLang]=useState('bn'), [mobile,setMobile]=useState(false), [login,setLogin]=useState(false);
 const [profile, setProfile] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+
+useEffect(() => {
+  let mounted = true;
+  let authEventReceived = false;
+
+  async function loadProfile(user) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('role, full_name')
+      .eq('id', user.id)
+      .single();
+
+    if (error) {
+      console.error('Profile loading error:', error.message);
+      return null;
+    }
+
+    return data;
+  }
+
+  const { data: { subscription } } =
+    supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+
+      if (!session) {
+        setProfile(null);
+        setSessionLoading(false);
+        return;
+      }
+
+      Promise.resolve().then(async () => {
+        const userProfile = await loadProfile(session.user);
+
+        if (mounted) {
+          setProfile(userProfile);
+          setSessionLoading(false);
+        }
+      });
+    });
+
+  supabase.auth.getSession().then(async ({ data, error }) => {
+    if (!mounted || authEventReceived) return;
+
+    if (error) {
+      console.error(error.message);
+      setSessionLoading(false);
+      return;
+    }
+
+    if (data.session) {
+      const userProfile = await loadProfile(data.session.user);
+
+      if (mounted) setProfile(userProfile);
+    } else {
+      setProfile(null);
+    }
+
+    if (mounted) setSessionLoading(false);
+  });
+
+  return () => {
+    mounted = false;
+    subscription.unsubscribe();
+  };
+}, []);
  const handleLogin = (userProfile) => {
   setProfile(userProfile);
   setLogin(false);
@@ -46,6 +112,19 @@ const handleLogout = async () => {
   await supabase.auth.signOut();
   setProfile(null);
 };
+  if (sessionLoading) {
+  return (
+    <div style={{
+      minHeight: '100vh',
+      display: 'grid',
+      placeItems: 'center',
+      fontSize: '18px',
+      color: '#173b68'
+    }}>
+      Belief Educare Loading...
+    </div>
+  );
+}
 if (profile?.role === 'admin') {
   return <AdminDashboard profile={profile} lang={lang} onLogout={handleLogout} />;
 }
