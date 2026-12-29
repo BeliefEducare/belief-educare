@@ -45,10 +45,27 @@ export default function StudentDashboard({ profile, onLogout, lang = 'bn' }) {
 
         <h3>{bn ? 'তোমার কোর্সসমূহ' : 'Your Courses'}</h3>
         <p>{bn ? 'কোর্সের তথ্য শীঘ্রই যুক্ত হবে।' : 'Course information coming soon.'}</p>
+<hr />
 
-        <h3>{bn ? 'তোমার ফলাফল' : 'Your Results'}</h3>
-        <p>{bn ? 'ফলাফলের তথ্য শীঘ্রই যুক্ত হবে।' : 'Your results will appear here.'}</p>
-      </main>
+<h3>{bn ? 'তোমার ফলাফল' : 'Your Results'}</h3>
+
+<p>
+  {bn
+    ? 'ফলাফলের তথ্য শীঘ্রই যুক্ত হবে।'
+    : 'Your results will appear here.'}
+</p>
+
+<hr />
+
+<h3>{bn ? 'সর্বশেষ কার্যক্রম' : 'Recent Activities'}</h3>
+
+<p>
+  {bn
+    ? 'তোমার সর্বশেষ কার্যক্রম এখানে দেখা যাবে।'
+    : 'Your recent activities will appear here.'}
+</p>
+ 
+           </main>
     </div>
   );
 }
